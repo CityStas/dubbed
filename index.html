@@ -104,8 +104,9 @@
   section.block{padding:88px 0;border-top:1px solid var(--border)}
   .kicker{font-family:var(--font-display);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
   .sites{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
-  .sites span{padding:8px 16px;border:1px solid var(--border);border-radius:999px;font-size:14px;color:var(--text);background:var(--background-secondary)}
-  .sites span.hot{border-color:rgba(204,255,0,.5);color:var(--accent);background:rgba(204,255,0,.07)}
+  .sites span,.sites a{padding:8px 16px;border:1px solid var(--border);border-radius:999px;font-size:14px;color:var(--text);background:var(--background-secondary);transition:border-color .18s,color .18s,background .18s}
+  .sites a:hover{border-color:var(--accent);color:var(--accent);background:rgba(204,255,0,.07)}
+  .sites .hot{border-color:rgba(204,255,0,.5);color:var(--accent);background:rgba(204,255,0,.07)}
 
   .section-note{margin-top:16px;font-size:13px;color:var(--text-muted)}
 
@@ -208,23 +209,23 @@
     <div class="wrap">
       <span class="kicker">Где работает</span>
       <div class="sites">
-        <span class="hot">HDrezka</span>
-        <span>YouTube</span>
-        <span>VK Видео</span>
-        <span>Telegram Web</span>
-        <span>Rutube</span>
-        <span>Twitch</span>
-        <span>Vimeo</span>
-        <span>Dzen</span>
-        <span>OK.ru</span>
-        <span>TikTok</span>
-        <span>Mail.ru</span>
-        <span>Dailymotion</span>
-        <span>Bilibili</span>
-        <span>Reddit</span>
-        <span>LinkedIn</span>
-        <span>Coursera</span>
-        <span>Udemy</span>
+        <a class="hot" href="https://rezka.ag/" target="_blank" rel="noopener noreferrer">HDrezka</a>
+        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a href="https://vkvideo.ru/" target="_blank" rel="noopener noreferrer">VK Видео</a>
+        <a href="https://web.telegram.org/" target="_blank" rel="noopener noreferrer">Telegram Web</a>
+        <a href="https://rutube.ru/" target="_blank" rel="noopener noreferrer">Rutube</a>
+        <a href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer">Twitch</a>
+        <a href="https://vimeo.com/" target="_blank" rel="noopener noreferrer">Vimeo</a>
+        <a href="https://dzen.ru/" target="_blank" rel="noopener noreferrer">Dzen</a>
+        <a href="https://ok.ru/" target="_blank" rel="noopener noreferrer">OK.ru</a>
+        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">TikTok</a>
+        <a href="https://mail.ru/" target="_blank" rel="noopener noreferrer">Mail.ru</a>
+        <a href="https://www.dailymotion.com/" target="_blank" rel="noopener noreferrer">Dailymotion</a>
+        <a href="https://www.bilibili.com/" target="_blank" rel="noopener noreferrer">Bilibili</a>
+        <a href="https://www.reddit.com/" target="_blank" rel="noopener noreferrer">Reddit</a>
+        <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://www.coursera.org/" target="_blank" rel="noopener noreferrer">Coursera</a>
+        <a href="https://www.udemy.com/" target="_blank" rel="noopener noreferrer">Udemy</a>
         <span>+ любые .mp4 / .webm</span>
       </div>
       <p class="section-note">*Расширение само находит плеер на странице и подключает перевод.</p>
