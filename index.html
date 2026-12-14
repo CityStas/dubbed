@@ -103,14 +103,13 @@
   /* ---------- SECTIONS ---------- */
   section.block{padding:88px 0;border-top:1px solid var(--border)}
   .kicker{font-family:var(--font-display);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-  .block h2{margin-top:12px;font-size:clamp(26px,3.4vw,38px);font-weight:700}
-  .block .lead{margin-top:12px;max-width:560px;color:var(--text-muted);font-size:16px}
-
-  .sites{margin-top:36px;display:flex;flex-wrap:wrap;gap:10px}
+  .sites{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
   .sites span{padding:8px 16px;border:1px solid var(--border);border-radius:999px;font-size:14px;color:var(--text);background:var(--background-secondary)}
   .sites span.hot{border-color:rgba(204,255,0,.5);color:var(--accent);background:rgba(204,255,0,.07)}
 
-  .steps{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .section-note{margin-top:16px;font-size:13px;color:var(--text-muted)}
+
+  .steps{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
   .step-box{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px}
   .step-box .hd{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:600;font-size:16px;color:var(--text-heading)}
   .step-box .hd img{width:24px;height:24px}
@@ -208,8 +207,6 @@
   <section class="block" id="sites">
     <div class="wrap">
       <span class="kicker">Где работает</span>
-      <h2>Большинство сайтов с видео</h2>
-      <p class="lead">Расширение само находит плеер на странице и подключает перевод.</p>
       <div class="sites">
         <span class="hot">HDrezka</span>
         <span>YouTube</span>
@@ -230,6 +227,7 @@
         <span>Udemy</span>
         <span>+ любые .mp4 / .webm</span>
       </div>
+      <p class="section-note">*Расширение само находит плеер на странице и подключает перевод.</p>
     </div>
   </section>
 
@@ -237,8 +235,6 @@
   <section class="block" id="install">
     <div class="wrap">
       <span class="kicker">Установка</span>
-      <h2>Одна минута</h2>
-      <p class="lead">Расширение бесплатное. Устанавливается вручную из скачанного файла.</p>
 
       <div class="steps">
         <div class="step-box">
@@ -260,6 +256,7 @@
           <a class="dl-link" href="downloads/dubbed-firefox.xpi" download>Скачать .xpi →</a>
         </div>
       </div>
+      <p class="section-note">*Расширение бесплатное. Устанавливается вручную из скачанного файла.</p>
     </div>
   </section>
 </main>
