@@ -22,6 +22,7 @@ import {
   getLocalFileUrl,
   isLocalFilePage,
 } from "./localFile";
+import { buildBilibiliApiTarget } from "./bilibiliAudio";
 import { detect } from "./translateApis";
 
 const FORCED_DETECTED_LANGUAGE_BY_HOST: Record<string, RequestLang> = {
@@ -462,11 +463,22 @@ export class DubbedVideoManager {
     // (см. `src/core/localFile.ts` и `audioDownloader/strategies/localFile.ts`).
     // `videoId` обязан совпадать с `url`: загрузка аудио адресуется той же
     // канонической ссылке (`getCanonicalUrl` в translationHandler).
+    // [bilibili] Яндекс не умеет переводить страницы Bilibili по URL (отвечает
+    // FAILED), поэтому, как и для локального файла, подменяем цель на
+    // синтетический youtu.be-id: Яндекс попросит аудио (AUDIO_REQUESTED), а
+    // расширение само скачает DASH-дорожку из плеера и зальёт её
+    // (см. `src/core/bilibiliAudio.ts`). `videoId` обязан совпадать с `url`:
+    // загрузка аудио адресуется той же канонической ссылке.
     const localApiTarget = isLocalFilePage()
       ? buildLocalFileApiTarget(getLocalFileUrl())
       : null;
-    const effectiveVideoId = localApiTarget?.videoId ?? videoId;
-    const effectiveUrl = localApiTarget?.url ?? url;
+    const bilibiliApiTarget =
+      !localApiTarget && host === "bilibili"
+        ? buildBilibiliApiTarget(videoId)
+        : null;
+    const uploadedApiTarget = localApiTarget ?? bilibiliApiTarget;
+    const effectiveVideoId = uploadedApiTarget?.videoId ?? videoId;
+    const effectiveUrl = uploadedApiTarget?.url ?? url;
 
     const { detectedLanguage, sharedLanguageState } =
       await this.resolveVideoLanguage({

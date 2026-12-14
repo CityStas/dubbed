@@ -13,12 +13,17 @@ export const MUTE_SYNC_DISABLED_HOSTS = new Set(["rutube", "ok"]);
  * физически не достанет файл с диска зрителя. Для обычных прямых http-ссылок
  * на mp4 (тот же `custom`) ничего не меняется — Яндекс их скачивает сам, до
  * ветки `AUDIO_REQUESTED` дело не доходит.
+ *
+ * `bilibili` — Яндекс не может достать видео со страницы Bilibili (отвечает
+ * `FAILED` на любой URL), поэтому идём путём загрузки аудио, как для `file://`
+ * (см. `src/core/bilibiliAudio.ts`).
  */
 export const TRANSLATION_DOWNLOAD_HOSTS = new Set([
   "youtube",
   "invidious",
   "piped",
   LOCAL_FILE_HOST,
+  "bilibili",
 ]);
 
 export function isExternalVolumeHost(host: string): boolean {

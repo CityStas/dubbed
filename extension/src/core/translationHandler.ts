@@ -6,6 +6,7 @@ import {
 import type { RequestLang, ResponseLang } from "@vot.js/shared/types/data";
 import { AudioDownloader } from "../audioDownloader";
 import {
+  BILIBILI_STRATEGY,
   LOCAL_FILE_STRATEGY,
   WEB_MSE_PROXY_STRATEGY,
 } from "../audioDownloader/strategies";
@@ -162,8 +163,14 @@ export class DubbedTranslationHandler {
     this.videoHandler = videoHandler;
     // [localfile] На `file://` аудио берём не из MSE (его там нет), а из
     // ридера расширения — единственного контекста с доступом к локальному файлу.
+    // [bilibili] Яндекс не достаёт видео со страницы Bilibili, поэтому дорожку
+    // качаем сами из DASH-плеера и заливаем в Яндекс.
     this.audioDownloader = new AudioDownloader(
-      isLocalFilePage() ? LOCAL_FILE_STRATEGY : WEB_MSE_PROXY_STRATEGY,
+      isLocalFilePage()
+        ? LOCAL_FILE_STRATEGY
+        : videoHandler.site.host === "bilibili"
+          ? BILIBILI_STRATEGY
+          : WEB_MSE_PROXY_STRATEGY,
     );
     this.downloading = false;
     this.etaCountdown = new TranslationEtaCountdown(
@@ -290,19 +297,35 @@ export class DubbedTranslationHandler {
     // не подняться с первого раза (мост не успел ответить, iframe не загрузился).
     // Пока в Яндекс не ушёл ни один чанк, повтор безопасен: сессия пустая, а
     // `waitForAudioDownloadCompletion` ещё висит и дождётся успеха — пользователь
-    // не увидит ни ошибки, ни лишнего клика.
+    // не увидит ни ошибки, ни лишнего клика. [bilibili] то же самое: качаем
+    // дорожку из CDN Bilibili, сеть может моргнуть — один-два повтора не вредят.
+    const isUploadedAudioHost =
+      isLocalFilePage() || this.videoHandler.site.host === "bilibili";
     if (
-      isLocalFilePage() &&
+      isUploadedAudioHost &&
       this.uploadedChunks === 0 &&
       this.localDownloadRetries < DubbedTranslationHandler.LOCAL_DOWNLOAD_MAX_RETRIES
     ) {
       this.localDownloadRetries += 1;
-      resetLocalFileReaderState();
-      console.warn("[Dubbed][localfile] повтор чтения локального файла", {
-        videoId,
-        attempt: this.localDownloadRetries,
-        cause: getErrorMessage(cause),
-      });
+      if (isLocalFilePage()) {
+        resetLocalFileReaderState();
+      }
+      const causeText = getErrorMessage(cause) || String(cause ?? "unknown");
+      // Строкой, а не объектом: на странице ошибок chrome://extensions
+      // объект схлопывается в «[object Object]», и причину не видно.
+      console.warn(
+        `[Dubbed][upload-audio] повтор загрузки аудио ${this.localDownloadRetries}/${DubbedTranslationHandler.LOCAL_DOWNLOAD_MAX_RETRIES}: ${causeText}`,
+        {
+          host: this.videoHandler.site.host,
+          videoId,
+          attempt: this.localDownloadRetries,
+          cause: causeText,
+        },
+      );
+      // Небольшая пауза: сеть/CDN могли моргнуть, а генератор дорожки —
+      // ещё не появиться. Стратегия сама подождёт источник, но пауза между
+      // попытками не даёт выжечь все ретраи за миллисекунды.
+      await new Promise((resolve) => setTimeout(resolve, 1_500));
       this.downloading = true;
       await this.audioDownloader.runAudioDownload(
         videoId,

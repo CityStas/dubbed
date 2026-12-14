@@ -104,9 +104,12 @@ export class AudioDownloader {
         videoId,
       });
     } catch (err) {
-      debug.error("Audio downloader. Failed to download audio", {
+      const message = err instanceof Error ? err.message : String(err);
+      // Причина — в тексте сообщения, а не только в объекте: так её видно
+      // и на странице ошибок chrome://extensions, и в логах.
+      debug.error(`Audio downloader. Failed to download audio: ${message}`, {
         videoId,
-        error: err instanceof Error ? err.message : String(err),
+        error: message,
       });
       this.onDownloadAudioError.dispatch(translationId, videoId, err);
     }

@@ -25,6 +25,7 @@
   "translationTakeApproximatelyMinute": "Ещё {0} минуты - почти доделал!",
   "requestTranslationFailed": "Не удалось запросить перевод видео",
   "audioNotReceived": "Не получена ссылка на аудио",
+  "DubbedFailedDownloadAudio": "Не удалось загрузить аудио",
   "audioFormatNotSupported": "Формат аудио не поддерживается",
   "DubbedAutoTranslate": "Переводить при открытии",
   "DubbedAutoSubtitles": "Субтитры при открытии",
