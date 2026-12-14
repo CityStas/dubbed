@@ -104,8 +104,10 @@
   section.block{padding:88px 0;border-top:1px solid var(--border)}
   .kicker{font-family:var(--font-display);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
   .sites{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
-  .sites span,.sites a{padding:8px 16px;border:1px solid var(--border);border-radius:999px;font-size:14px;color:var(--text);background:var(--background-secondary);transition:border-color .18s,color .18s,background .18s}
-  .sites a:hover{border-color:var(--accent);color:var(--accent);background:rgba(204,255,0,.07)}
+  .sites span,.sites a,.sites .chip-btn{padding:8px 16px;border:1px solid var(--border);border-radius:999px;font-size:14px;color:var(--text);background:var(--background-secondary);transition:border-color .18s,color .18s,background .18s}
+  .sites a:hover,.sites .chip-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(204,255,0,.07)}
+  .sites .chip-btn{font-family:inherit;line-height:inherit;cursor:pointer}
+  .sites .chip-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .sites .hot{border-color:rgba(204,255,0,.5);color:var(--accent);background:rgba(204,255,0,.07)}
 
   .section-note{margin-top:16px;font-size:13px;color:var(--text-muted)}
@@ -119,6 +121,24 @@
   .step-box ol li b{color:var(--text);font-weight:600}
   .step-box .dl-link{display:inline-block;margin-top:16px;font-size:13px;color:var(--accent);border-bottom:1px solid transparent}
   .step-box .dl-link:hover{border-bottom-color:var(--accent)}
+
+  /* ---------- MODAL ---------- */
+  .modal[hidden]{display:none}
+  .modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .modal-card{position:relative;width:100%;max-width:480px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,.6),0 0 0 1px rgba(204,255,0,.08);animation:modal-in .2s ease-out}
+  .modal-card h3{margin-top:10px;font-size:24px;font-weight:700;padding-right:32px}
+  .modal-lead{margin-top:12px;font-size:15px;color:var(--text-muted)}
+  .modal-steps{margin:16px 0 0;padding-left:20px;font-size:14px;color:var(--text-muted);line-height:1.55}
+  .modal-steps li{margin-bottom:8px}
+  .modal-steps b{color:var(--text);font-weight:600}
+  .modal-ok{margin-top:22px;display:inline-flex;align-items:center;justify-content:center;padding:12px 28px;border:0;border-radius:999px;background:var(--accent);color:var(--background);font-family:var(--font-display);font-weight:600;font-size:15px;cursor:pointer;transition:background .18s}
+  .modal-ok:hover{background:var(--accent-hover)}
+  .modal-ok:focus-visible{outline:2px solid var(--text-heading);outline-offset:3px}
+  .modal-x{position:absolute;top:14px;right:14px;width:34px;height:34px;border:1px solid var(--border);border-radius:50%;background:transparent;color:var(--text-muted);font-family:inherit;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .18s,border-color .18s}
+  .modal-x:hover{color:var(--text-heading);border-color:var(--border-light)}
+  .modal-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @keyframes modal-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 
   /* ---------- FOOTER ---------- */
   footer{border-top:1px solid var(--border);background:var(--background-secondary);padding:36px 0}
@@ -143,6 +163,7 @@
     .downloads{flex-direction:column;align-items:stretch}
     .dl{justify-content:center}
     .steps{grid-template-columns:1fr}
+    .modal-card{padding:24px}
     .foot{flex-direction:column;align-items:flex-start}
   }
   @media (prefers-reduced-motion:reduce){
@@ -226,7 +247,7 @@
         <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         <a href="https://www.coursera.org/" target="_blank" rel="noopener noreferrer">Coursera</a>
         <a href="https://www.udemy.com/" target="_blank" rel="noopener noreferrer">Udemy</a>
-        <span>+ любые .mp4 / .webm</span>
+        <button type="button" class="chip-btn" id="localVideoBtn" aria-haspopup="dialog" aria-controls="localVideoModal">+ любые .mp4 / .webm</button>
       </div>
       <p class="section-note">*Расширение само находит плеер на странице и подключает перевод.</p>
     </div>
@@ -278,6 +299,21 @@
   </div>
 </footer>
 
+<div class="modal" id="localVideoModal" role="dialog" aria-modal="true" aria-labelledby="localVideoTitle" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="document">
+    <button type="button" class="modal-x" aria-label="Закрыть" data-close>&times;</button>
+    <span class="kicker">Локальные видео</span>
+    <h3 id="localVideoTitle">Своё видео тоже можно</h3>
+    <p class="modal-lead">Если фильм или запись лежит на компьютере — открой его в браузере. DUBBED подхватит плеер и подключит перевод, как на обычном сайте.</p>
+    <ol class="modal-steps">
+      <li>Перетащи файл <b>.mp4</b> или <b>.webm</b> в окно браузера — он откроется новой вкладкой. Или нажми <b>Ctrl+O</b> и выбери файл.</li>
+      <li>Запусти перевод в плеере — и смотри на русском.</li>
+    </ol>
+    <button type="button" class="modal-ok" data-close>Понятно</button>
+  </div>
+</div>
+
 <script>
   const header = document.getElementById('header');
   const toggle = document.getElementById('navToggle');
@@ -288,6 +324,22 @@
   document.querySelectorAll('.nav-links a').forEach(a =>
     a.addEventListener('click', () => header.classList.remove('open'))
   );
+
+  const modal = document.getElementById('localVideoModal');
+  const modalBtn = document.getElementById('localVideoBtn');
+  const openModal = () => {
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    modal.querySelector('.modal-ok').focus();
+  };
+  const closeModal = () => {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    modalBtn.focus();
+  };
+  modalBtn.addEventListener('click', openModal);
+  modal.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
 </script>
 </body>
 </html>
