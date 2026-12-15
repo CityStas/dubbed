@@ -261,6 +261,25 @@ export class MediaUrlWatcher {
       }
 
       const previousKey = this.lastEpisodeKey;
+      // ⚠️ Пользователь мог выбрать серию и СРАЗУ нажать «Перевести видео»:
+      // перевод уже стартовал для новой серии (videoData перечитан с новым
+      // videoId/ссылкой), а наблюдатель просто не успел досчитать 2 тика
+      // подтверждения. Раньше в этот момент приходил `onMediaSourceChanged` и
+      // сбрасывал только что запущенный перевод (кнопка возвращалась в
+      // «Перевести видео» через ~4 с — приходилось жать второй раз).
+      // Если videoData уже соответствует увиденной серии — не сбрасываем,
+      // только синхронизируем базу.
+      if (this.isVideoDataAlignedWithPeekedEpisode(videoData, episodeKey)) {
+        this.lastEpisodeKey = episodeKey;
+        this.pendingEpisodeKey = null;
+        this.pendingEpisodeCount = 0;
+        debug.log(
+          "[mediaWatcher] episode changed, but translation already targets it — syncing baseline",
+          { previous: previousKey, next: episodeKey },
+        );
+        return;
+      }
+
       this.lastEpisodeKey = episodeKey;
       this.pendingEpisodeKey = null;
       this.pendingEpisodeCount = 0;
@@ -324,5 +343,54 @@ export class MediaUrlWatcher {
   private resetPending(): void {
     this.pendingUrl = null;
     this.pendingCount = 0;
+  }
+
+  /**
+   * Уже ли текущий `videoData` относится к серии из `episodeKey`
+   * (формат хелпера: `s<season>:e<episode>[:t<translator>]`)?
+   *
+   * Сверяем серию/сезон из `videoId` (у rezka `filmId:season:episode`, у
+   * ortified-kinogo `base/sXeY`) и, если у videoData есть ссылка, её
+   * «личность» с `peekMediaUrl()` — чтобы смена озвучки/качества на той же
+   * серии по-прежнему считалась сменой источника.
+   */
+  private isVideoDataAlignedWithPeekedEpisode(
+    videoData: VideoData | undefined,
+    episodeKey: string,
+  ): boolean {
+    const videoId = typeof videoData?.videoId === "string" ? videoData.videoId : "";
+    if (!videoId) {
+      return false;
+    }
+    const peeked = /^s([^:]*):e([^:]*)/.exec(episodeKey);
+    if (!peeked) {
+      return false;
+    }
+    const [, peekSeason, peekEpisode] = peeked;
+
+    let season: string | undefined;
+    let episode: string | undefined;
+    const colonParts = videoId.split(":");
+    if (colonParts.length >= 3) {
+      [, season, episode] = colonParts;
+    } else {
+      const slashMatch = /\/s([^e]+)e([^/]+)$/.exec(videoId);
+      if (slashMatch) {
+        [, season, episode] = slashMatch;
+      }
+    }
+    if (!season || !episode) {
+      return false;
+    }
+    if (season !== peekSeason || episode !== peekEpisode) {
+      return false;
+    }
+
+    const activeUrl = extractTranslationTargetUrl(videoData);
+    const peekedUrl = this.peekMediaUrl();
+    if (!activeUrl || !peekedUrl) {
+      return true;
+    }
+    return mediaIdentity(activeUrl) === mediaIdentity(peekedUrl);
   }
 }
