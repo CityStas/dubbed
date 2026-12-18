@@ -16,6 +16,7 @@ import { CacheManager, DubbedSessionStorageCache } from "./core/cacheManager";
 import { FullscreenHelper } from "./core/fullscreenHelper";
 import { MediaUrlWatcher } from "./core/mediaUrlWatcher";
 import { resolveOverlayMountTargets } from "./core/overlayMountTargets";
+import { rotateSimplilearnVideoId } from "./core/simplilearnAudio";
 import { translate } from "./core/translateApis";
 import { DubbedTranslationHandler } from "./core/translationHandler";
 import { TranslationOrchestrator } from "./core/translationOrchestrator";
@@ -1532,6 +1533,29 @@ export class VideoHandler {
    * (YouTube и т.д.) работают ровно как раньше.
    */
   async refreshVideoDataForRetry(): Promise<VideoData | undefined> {
+    if (this.site.host === "simplilearn") {
+      // [simplilearn] Синтетический `youtu.be/<id>` детерминирован по пути
+      // MP4, а Яндекс кэширует по нему неудачную сессию: после сорванного
+      // перевода (отмена, таймаут ожидания аудио) тот же id отвечает
+      // «Видео недоступно для перевода». На повторе после `FAILED` берём id
+      // следующего поколения — это новая сессия и снова `AUDIO_REQUESTED`.
+      rotateSimplilearnVideoId();
+      try {
+        const fresh = await this.getVideoData();
+        if (!fresh?.videoId || fresh.videoId === this.videoData?.videoId) {
+          return undefined;
+        }
+        debug.log("[Translation] retry with a fresh simplilearn video id", {
+          videoId: fresh.videoId,
+          previous: this.videoData?.videoId,
+        });
+        this.videoData = fresh;
+        return fresh;
+      } catch (err) {
+        debug.log("[Translation] failed to rotate simplilearn video id", err);
+        return undefined;
+      }
+    }
     if (!RETRY_MEDIA_REFRESH_HOSTS.has(this.site.host)) {
       return undefined;
     }

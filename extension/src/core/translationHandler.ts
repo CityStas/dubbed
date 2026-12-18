@@ -8,6 +8,7 @@ import { AudioDownloader } from "../audioDownloader";
 import {
   BILIBILI_STRATEGY,
   LOCAL_FILE_STRATEGY,
+  SIMPLILEARN_STRATEGY,
   WEB_MSE_PROXY_STRATEGY,
 } from "../audioDownloader/strategies";
 import { STREAM_TIMEOUT_MS } from "../audioDownloader/strategies/webMseProxy";
@@ -165,12 +166,17 @@ export class DubbedTranslationHandler {
     // ридера расширения — единственного контекста с доступом к локальному файлу.
     // [bilibili] Яндекс не достаёт видео со страницы Bilibili, поэтому дорожку
     // качаем сами из DASH-плеера и заливаем в Яндекс.
+    // [simplilearn] MP4 на cfsigned.simplilearn.com закрыт CloudFront-авторизацией
+    // по cookie — Яндекс получает 403, поэтому файл качаем сами чанками.
+    const host = videoHandler.site.host;
     this.audioDownloader = new AudioDownloader(
       isLocalFilePage()
         ? LOCAL_FILE_STRATEGY
-        : videoHandler.site.host === "bilibili"
+        : host === "bilibili"
           ? BILIBILI_STRATEGY
-          : WEB_MSE_PROXY_STRATEGY,
+          : host === "simplilearn"
+            ? SIMPLILEARN_STRATEGY
+            : WEB_MSE_PROXY_STRATEGY,
     );
     this.downloading = false;
     this.etaCountdown = new TranslationEtaCountdown(
@@ -299,8 +305,11 @@ export class DubbedTranslationHandler {
     // `waitForAudioDownloadCompletion` ещё висит и дождётся успеха — пользователь
     // не увидит ни ошибки, ни лишнего клика. [bilibili] то же самое: качаем
     // дорожку из CDN Bilibili, сеть может моргнуть — один-два повтора не вредят.
+    // [simplilearn] то же самое: качаем MP4 с CloudFront по cookie.
     const isUploadedAudioHost =
-      isLocalFilePage() || this.videoHandler.site.host === "bilibili";
+      isLocalFilePage() ||
+      this.videoHandler.site.host === "bilibili" ||
+      this.videoHandler.site.host === "simplilearn";
     if (
       isUploadedAudioHost &&
       this.uploadedChunks === 0 &&
