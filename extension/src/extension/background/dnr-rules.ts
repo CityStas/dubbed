@@ -10,9 +10,6 @@ import {
 const DNR_RULE_ID_YANDEX_HEADERS = 9001;
 const DNR_RULE_ID_YOUTUBEI_ORIGIN = 9002;
 const DNR_RULE_ID_GOOGLEVIDEO_HEADERS = 9003;
-// [simplilearn] CloudFront не отдаёт CORS-заголовки на MP4, поэтому странице
-// нельзя прочитать файл через fetch (нужен для заливки аудио в Яндекс).
-const DNR_RULE_ID_SIMPLILEARN_CORS = 9004;
 const dnrAppliedSignatures = new Map<number, string>();
 let dnrRuleUpdateQueue: Promise<void> = Promise.resolve();
 
@@ -294,52 +291,5 @@ export async function preseedDnrRules(): Promise<void> {
     debug.log("[Dubbed EXT][background] DNR rules pre-seeded");
   } catch (e) {
     debug.warn("[Dubbed EXT][background] Failed to pre-seed DNR rules:", e);
-  }
-
-  // [simplilearn] Отдельным вызовом: если браузер не поддерживает
-  // responseHeaders в modifyHeaders (старый Firefox), остальные правила уже
-  // применены и не пострадают.
-  try {
-    await updateSessionRules({
-      removeRuleIds: [DNR_RULE_ID_SIMPLILEARN_CORS],
-      addRules: [
-        {
-          id: DNR_RULE_ID_SIMPLILEARN_CORS,
-          priority: 1,
-          action: {
-            type: "modifyHeaders",
-            responseHeaders: [
-              {
-                header: "Access-Control-Allow-Origin",
-                operation: "set",
-                value: "https://lms.simplilearn.com",
-              },
-              {
-                header: "Access-Control-Allow-Credentials",
-                operation: "set",
-                value: "true",
-              },
-              {
-                header: "Access-Control-Expose-Headers",
-                operation: "set",
-                value: "Content-Range, Content-Length, Accept-Ranges",
-              },
-            ],
-          },
-          condition: {
-            urlFilter: "||cfsigned.simplilearn.com/",
-            resourceTypes: ["xmlhttprequest"],
-          },
-        },
-      ],
-    });
-    debug.log(
-      "[Dubbed EXT][background] Simplilearn CORS DNR rule pre-seeded",
-    );
-  } catch (e) {
-    debug.warn(
-      "[Dubbed EXT][background] Failed to pre-seed Simplilearn CORS rule:",
-      e,
-    );
   }
 }

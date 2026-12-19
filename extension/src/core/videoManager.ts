@@ -23,7 +23,6 @@ import {
   isLocalFilePage,
 } from "./localFile";
 import { buildBilibiliApiTarget } from "./bilibiliAudio";
-import { buildSimplilearnApiTarget } from "./simplilearnAudio";
 import { detect } from "./translateApis";
 
 const FORCED_DETECTED_LANGUAGE_BY_HOST: Record<string, RequestLang> = {
@@ -477,15 +476,7 @@ export class DubbedVideoManager {
       !localApiTarget && host === "bilibili"
         ? buildBilibiliApiTarget(videoId)
         : null;
-    // [simplilearn] MP4 на cfsigned.simplilearn.com отдаётся только с cookie
-    // (CloudFront 403 без них), поэтому, как и для Bilibili, подменяем цель на
-    // синтетический youtu.be-id и заливаем файл сами (см. simplilearnAudio.ts).
-    const simplilearnApiTarget =
-      !localApiTarget && host === "simplilearn"
-        ? buildSimplilearnApiTarget(videoId)
-        : null;
-    const uploadedApiTarget =
-      localApiTarget ?? bilibiliApiTarget ?? simplilearnApiTarget;
+    const uploadedApiTarget = localApiTarget ?? bilibiliApiTarget;
     const effectiveVideoId = uploadedApiTarget?.videoId ?? videoId;
     const effectiveUrl = uploadedApiTarget?.url ?? url;
 

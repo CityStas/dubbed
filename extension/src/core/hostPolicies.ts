@@ -17,10 +17,6 @@ export const MUTE_SYNC_DISABLED_HOSTS = new Set(["rutube", "ok"]);
  * `bilibili` — Яндекс не может достать видео со страницы Bilibili (отвечает
  * `FAILED` на любой URL), поэтому идём путём загрузки аудио, как для `file://`
  * (см. `src/core/bilibiliAudio.ts`).
- *
- * `simplilearn` — MP4 на cfsigned.simplilearn.com закрыт CloudFront-авторизацией
- * по cookie: без сессии браузера отдаёт 403, поэтому файл заливаем сами
- * (см. `src/core/simplilearnAudio.ts`).
  */
 export const TRANSLATION_DOWNLOAD_HOSTS = new Set([
   "youtube",
@@ -28,7 +24,6 @@ export const TRANSLATION_DOWNLOAD_HOSTS = new Set([
   "piped",
   LOCAL_FILE_HOST,
   "bilibili",
-  "simplilearn",
 ]);
 
 export function isExternalVolumeHost(host: string): boolean {

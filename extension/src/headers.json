@@ -121,7 +121,6 @@
     "*://*.jove.com/*",
     "*://*.mediafile.cc/*",
     "*://*.skilljar.com/*",
-    "*://*.simplilearn.com/*",
     "*://projector.datacamp.com/*",
     "*://fast.wistia.net/*",
     "*://*/*.mp4*",
@@ -165,7 +164,6 @@
     "eu.cc",
     "cloudflare-dns.com",
     "youtube.com",
-    "googlevideo.com",
-    "simplilearn.com"
+    "googlevideo.com"
   ]
 }

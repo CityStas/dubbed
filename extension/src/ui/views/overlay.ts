@@ -657,39 +657,6 @@ export class OverlayView {
 
     this.abortController = new AbortController();
     const signal = this.abortController.signal;
-    // #region [Events] Shadow host boundary
-    // Оверлей монтируется внутрь контейнера плеера сайта (на Simplilearn —
-    // в `.jw-media` JW Player, на зеркалах hdrezka — в контейнер их плеера).
-    // События указателя из нашего shadow root всплывают через shadow host и
-    // доходят до обработчиков плеера: реальный клик по кнопке «Перевести
-    // видео» JW Player воспринимает как клик по видео и ставит его на паузу
-    // (click-to-pause), из-за чего кажется, что видео не загрузилось. Наши
-    // обработчики живут внутри shadow root и срабатывают РАНЬШЕ, чем событие
-    // дойдёт до host, поэтому stopPropagation в bubble-фазе на host отсекает
-    // только внешние обработчики (плеер/страницу), не ломая кнопку и меню.
-    const overlayHost = this.overlayMount?.host;
-    if (overlayHost) {
-      const boundaryEvents = [
-        "pointerdown",
-        "pointerup",
-        "mousedown",
-        "mouseup",
-        "click",
-        "dblclick",
-        "auxclick",
-        "contextmenu",
-      ] as const;
-      for (const type of boundaryEvents) {
-        overlayHost.addEventListener(
-          type,
-          (event) => {
-            event.stopPropagation();
-          },
-          { signal },
-        );
-      }
-    }
-    // #endregion
     // #region [Events] Dubbed Button
     // Prevent button click events from propagating.
     this.dubbedButton.container.addEventListener(
